@@ -9,6 +9,7 @@ Le client envoie une requête HTTP à la passerelle Nginx sur le port 80/TCP. Ce
 - POST : ajouter un employé.
 - PUT : modifier un employé.
 - DELETE : supprimer un employé.
+
 Les microservices communiquent avec la base de données MySQL sur le port 3306/TCP pour consulter ou modifier les données. Un volume persistant permet de conserver ces données même si le conteneur est recréé.
 
 Une fois l’opération effectuée, la réponse est renvoyée au client en passant par Nginx. Seule la passerelle Nginx possède un port publié sur l’hôte, les autres services communiquent via le réseau interne Docker
