@@ -1,15 +1,4 @@
-<html>
-<body>
-<!--StartFragment--><h1><span>Problème 1 – Segmentation et isolation des réseaux Docker</span></h1><h2><span>1. Analyse du problème</span></h2><p><span>Dans la configuration initiale du projet Payroll, tous les conteneurs étaient connectés au même réseau Docker nommé </span><code><span>backend</span></code><span>.</span></p><p><span>L'objectif est de séparer les différents composants de l'application afin que l'API Gateway ne puisse pas communiquer directement avec la base de données MySQL, tout en conservant le bon fonctionnement de l'application.</span></p><h2><span>2. Réflexion et recherche d'une solution</span></h2><p><span>Avant de commencer les modifications, nous avons réfléchi sur papier à l'architecture que nous souhaitions mettre en place.</span></p><p><span>Nous avons identifié les communications nécessaires :</span></p><ul><li><p><span>Le client doit pouvoir accéder à l'API Gateway.</span></p></li><li><p><span>L'API Gateway doit pouvoir communiquer avec les microservices.</span></p></li><li><p><span>Les microservices doivent pouvoir communiquer avec MySQL.</span></p></li><li><p><span>L'API Gateway et MySQL ne doivent pas pouvoir communiquer directement entre eux.</span></p></li></ul><p><span>Nous avons ensuite consulté la documentation officielle de Docker pour comprendre comment créer plusieurs réseaux et connecter un conteneur à plusieurs réseaux simultanément.</span></p><p><span>Nous avons choisi de mettre en place trois réseaux :</span></p>
-Réseau | Utilisation
--- | --
-gateway | Réseau dédié à l'API Gateway
-backend | Communication entre l'API Gateway et les microservices
-db | Communication entre les microservices et MySQL
-
-<h2><span>10. Conclusion</span></h2><p><span>La mise en place de trois réseaux Docker permet de séparer les différents composants de l'application et d'isoler les communications directes entre la base de données et l'API Gateway.</span></p><p><span>Les microservices restent connectés aux deux réseaux nécessaires au fonctionnement de l'application.</span></p><p><span>L'ensemble de la configuration est centralisé dans le fichier Docker Compose, ce qui permet de reproduire facilement l'infrastructure.</span></p><h2><span>11. Documentation utilisée</span></h2><ul><li><p><a href="https://docs.docker.com/compose/how-tos/networking/"><span>Docker – Networking in Compose</span></a></p></li><li><p><a href="https://docs.docker.com/reference/compose-file/networks/"><span>Docker – Networks</span></a></p></li><li><p><a href="https://docs.docker.com/reference/compose-file/networks/#internal"><span>Docker – Internal</span></a></p></li><li><p><a href="https://docs.docker.com/engine/network/drivers/bridge/"><span>Docker – Bridge network driver</span></a></p></li><li><p><a href="https://docs.docker.com/reference/compose-file/fragments/"><span>Docker – Fragments</span></a></p></li><li><p><a href="https://docs.docker.com/reference/cli/docker/compose/up/"><span>Docker – Compose up</span></a></p></li><li><p><a href="https://dev.mysql.com/doc/refman/8.0/en/mysql-command-options.html"><span>MySQL – Client</span></a></p></li><li><p><a href="https://curl.se/docs/manpage.html"><span>curl – Documentation</span></a></p></li></ul><!--EndFragment-->
-</body>
-</html># Problème 1 – Segmentation et isolation des réseaux Docker
+# Problème 1 – Segmentation et isolation des réseaux Docker
 
 ## 1. Analyse du problème
 
@@ -32,26 +21,26 @@ Nous avons ensuite consulté la documentation officielle de Docker pour comprend
 
 Nous avons choisi de mettre en place trois réseaux :
 
-| Réseau | Utilisation |
-|---|---|
-| gateway | Réseau dédié à l'API Gateway |
-| backend | Communication entre l'API Gateway et les microservices |
-| db | Communication entre les microservices et MySQL |
+| **Réseau** | **Utilisation**                                        |
+| ---------- | ------------------------------------------------------ |
+| gateway    | Réseau dédié à l'API Gateway                           |
+| backend    | Communication entre l'API Gateway et les microservices |
+| db         | Communication entre les microservices et MySQL         |
 
-Documentation : [[Networking in Compose](https://docs.docker.com/compose/how-tos/networking/)](https://docs.docker.com/compose/how-tos/networking/)
+Documentation : [Networking in Compose](https://docs.docker.com/compose/how-tos/networking/)
 
 ## 3. Architecture souhaitée
 
 Les microservices doivent appartenir à deux réseaux différents afin de pouvoir recevoir les requêtes de l'API Gateway et accéder à la base de données.
 
-| Conteneur | gateway | backend | db |
-|---|:---:|:---:|:---:|
-| API Gateway | Oui | Oui | Non |
-| GET | Non | Oui | Oui |
-| POST | Non | Oui | Oui |
-| PUT | Non | Oui | Oui |
-| DELETE | Non | Oui | Oui |
-| MySQL | Non | Non | Oui |
+| **Conteneur** | **gateway** | **backend** | **db** |
+| ------------- | ----------- | ----------- | ------ |
+| API Gateway   | Oui         | Oui         | Non    |
+| GET           | Non         | Oui         | Oui    |
+| POST          | Non         | Oui         | Oui    |
+| PUT           | Non         | Oui         | Oui    |
+| DELETE        | Non         | Oui         | Oui    |
+| MySQL         | Non         | Non         | Oui    |
 
 L'API Gateway et MySQL ne partagent ainsi aucun réseau Docker.
 
@@ -63,7 +52,7 @@ L'API Gateway et MySQL ne partagent ainsi aucun réseau Docker.
 
 Le driver `bridge` permet de créer un réseau virtuel sur lequel les conteneurs peuvent communiquer entre eux. L'utilisation de plusieurs réseaux permet de séparer les différents composants de notre application.
 
-Documentation : [[Bridge network driver](https://docs.docker.com/engine/network/drivers/bridge/)](https://docs.docker.com/engine/network/drivers/bridge/)
+Documentation : [Bridge network driver](https://docs.docker.com/engine/network/drivers/bridge/)
 
 ### Paramètre internal
 
@@ -73,7 +62,7 @@ Ce paramètre permet d'isoler un réseau de l'extérieur. Il est particulièreme
 
 Les conteneurs connectés à ce réseau peuvent toujours communiquer entre eux.
 
-Documentation : [[Docker – Internal](https://docs.docker.com/reference/compose-file/networks/#internal)](https://docs.docker.com/reference/compose-file/networks/#internal)
+Documentation : [Docker – Internal](https://docs.docker.com/reference/compose-file/networks/#internal)
 
 ## 5. Modification du fichier Docker Compose
 
@@ -105,7 +94,7 @@ Pour isoler également le réseau `db` de l'extérieur, nous pouvons ajouter le 
     internal: true
 ```
 
-Documentation : [[Docker – Networks](https://docs.docker.com/reference/compose-file/networks/)](https://docs.docker.com/reference/compose-file/networks/)
+Documentation : [Docker – Networks](https://docs.docker.com/reference/compose-file/networks/)
 
 ### Configuration de l'API Gateway
 
@@ -135,7 +124,7 @@ Grâce à l'ancre YAML `&employees-service` présente dans le fichier d'origine,
 
 Il n'est donc pas nécessaire de modifier individuellement chaque microservice.
 
-Documentation : [[Docker – Fragments](https://docs.docker.com/reference/compose-file/fragments/)](https://docs.docker.com/reference/compose-file/fragments/)
+Documentation : [Docker – Fragments](https://docs.docker.com/reference/compose-file/fragments/)
 
 ### Configuration de MySQL
 
@@ -167,7 +156,7 @@ docker network inspect docker-project-specs_gateway
 docker network inspect docker-project-specs_db
 ```
 
-Documentation : [[Docker – Compose up](https://docs.docker.com/reference/cli/docker/compose/up/)](https://docs.docker.com/reference/cli/docker/compose/up/)
+Documentation : [Docker – Compose up](https://docs.docker.com/reference/cli/docker/compose/up/)
 
 ## 7. Installation des outils de test
 
@@ -282,13 +271,13 @@ Ce test permet de vérifier l'ensemble de la communication entre le client, l'AP
 
 ## 9. Tableau de validation
 
-| Source | Destination | Port | Résultat attendu |
-|---|---|---|---|
-| Client | API Gateway | 80 | Autorisé |
-| API Gateway | Microservices | 8080 | Autorisé |
-| Microservices | MySQL | 3306 | Autorisé |
-| API Gateway | MySQL | 3306 | Bloqué |
-| MySQL | API Gateway | 80 | Bloqué |
+| **Source**    | **Destination** | **Port** | **Résultat attendu** |
+| ------------- | --------------- | -------- | -------------------- |
+| Client        | API Gateway     | 80       | Autorisé             |
+| API Gateway   | Microservices   | 8080     | Autorisé             |
+| Microservices | MySQL           | 3306     | Autorisé             |
+| API Gateway   | MySQL           | 3306     | Bloqué               |
+| MySQL         | API Gateway     | 80       | Bloqué               |
 
 ## 10. Conclusion
 
@@ -300,11 +289,11 @@ L'ensemble de la configuration est centralisé dans le fichier Docker Compose, c
 
 ## 11. Documentation utilisée
 
-- [[Docker – Networking in Compose](https://docs.docker.com/compose/how-tos/networking/)](https://docs.docker.com/compose/how-tos/networking/)
-- [[Docker – Networks](https://docs.docker.com/reference/compose-file/networks/)](https://docs.docker.com/reference/compose-file/networks/)
-- [[Docker – Internal](https://docs.docker.com/reference/compose-file/networks/#internal)](https://docs.docker.com/reference/compose-file/networks/#internal)
-- [[Docker – Bridge network driver](https://docs.docker.com/engine/network/drivers/bridge/)](https://docs.docker.com/engine/network/drivers/bridge/)
-- [[Docker – Fragments](https://docs.docker.com/reference/compose-file/fragments/)](https://docs.docker.com/reference/compose-file/fragments/)
-- [[Docker – Compose up](https://docs.docker.com/reference/cli/docker/compose/up/)](https://docs.docker.com/reference/cli/docker/compose/up/)
-- [[MySQL – Client](https://dev.mysql.com/doc/refman/8.0/en/mysql-command-options.html)](https://dev.mysql.com/doc/refman/8.0/en/mysql-command-options.html)
-- [[curl – Documentation](https://curl.se/docs/manpage.html)](https://curl.se/docs/manpage.html)
+- [Docker – Networking in Compose](https://docs.docker.com/compose/how-tos/networking/)
+- [Docker – Networks](https://docs.docker.com/reference/compose-file/networks/)
+- [Docker – Internal](https://docs.docker.com/reference/compose-file/networks/#internal)
+- [Docker – Bridge network driver](https://docs.docker.com/engine/network/drivers/bridge/)
+- [Docker – Fragments](https://docs.docker.com/reference/compose-file/fragments/)
+- [Docker – Compose up](https://docs.docker.com/reference/cli/docker/compose/up/)
+- [MySQL – Client](https://dev.mysql.com/doc/refman/8.0/en/mysql-command-options.html)
+- [curl – Documentation](https://curl.se/docs/manpage.html)
